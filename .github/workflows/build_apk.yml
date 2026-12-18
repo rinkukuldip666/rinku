@@ -13,6 +13,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Unpack project zip (if uploaded as zip)
+        run: |
+          if [ ! -d lib ]; then
+            ZIP=$(ls *.zip | head -n 1)
+            echo "Using $ZIP"
+            unzip -o "$ZIP" -d /tmp/proj
+            SRC=$(dirname "$(find /tmp/proj -name pubspec.yaml | head -n 1)")
+            cp -r "$SRC"/. .
+          fi
+
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
@@ -25,9 +35,6 @@ jobs:
           channel: stable
           cache: true
 
-      # The repo only contains lib/ + pubspec.yaml, so we generate the
-      # Android scaffold here. lib/ and pubspec.yaml are backed up and
-      # restored so they can never be overwritten.
       - name: Generate Android project files
         run: |
           cp -r lib /tmp/lib_backup
